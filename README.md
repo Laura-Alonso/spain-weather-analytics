@@ -31,7 +31,7 @@ Reasons for choosing ClickHouse:
 * temperature_2m - Main temperature
 * wind_speed_10m - Wind intensity
 * wind_gust_10m - Extreme events
-* surface_pressure - Preasure
+* surface_pressure - Pressure
 * relative_humidity_2m - Humidity
 
 ---
@@ -50,7 +50,7 @@ Reasons for choosing ClickHouse:
 
 ## **Endpoint**
 
-**Hisotric**: https://archive-api.open-meteo.com/v1/archive
+**Historical**: https://archive-api.open-meteo.com/v1/archive
 
 Parameters:
 
@@ -65,16 +65,23 @@ Parameters:
 
 ## **Project Setup**
 
-Follow these steps to initialize the project environment.
+Follow these steps to initialize the project environment. The full guide, including the `.env` variables, is in [`docs/reproducibility.md`](docs/reproducibility.md).
 
-### 1. Create the SQLite database
+### 1. Configure ClickHouse credentials
 
-Open DBeaver and create a new SQLite database file: `data/weather.db`
+Create a `.env` file with the connection variables: `CLICKHOUSE_HOST`, `CLICKHOUSE_PORT`, `CLICKHOUSE_USER`, `CLICKHOUSE_PASSWORD` and `CLICKHOUSE_DATABASE`.
 
 ### 2. Create database schema
 
-Run the SQL scripts located in: `sql/schema`. Execute them in order.
+Run the scripts in `sql/schema/prod` in order (`000` creates the `weather` database). Use `sql/schema/dev` for a separate `weather_dev` database.
 
 ### 3. Insert seed data
 
-Run the seed scripts: `sql/seeds`. Execute them in order.
+Run the seed scripts in `sql/seeds`, in order.
+
+---
+
+## **Transformations and forecasting**
+
+- **dbt** (`dbt/weather_project`): staging (`stg_`), intermediate (`int_`) and marts (`mart_weather_hourly`, `mart_weather_daily`) on top of the raw tables.
+- **Forecasting** (`ml/`): LightGBM regression and classification models, trained with `train_experiment.py` and `train_production.py`, and used by `forecast_weather.py`.
